@@ -67,5 +67,11 @@ args = ["up", "--method", "stdio"]
 name = "sql"
 language-servers = ["sql-language-server"]
 
+# ---------- Markdown ----------------
+
+[[language]]
+name = "markdown"
+formatter = { command = "dprint", args = ["fmt", "--stdin", "md"]}
+
 # php, javascript e html usam os defaults do Helix (intelephense,
 # typescript-language-server, vscode-html-language-server) — basta o binário no PATH.
