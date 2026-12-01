@@ -32,3 +32,7 @@ Temporary Items
 ### macOS Patch ###
 # iCloud generated files
 *.icloud
+
+# herdr-app: gerado pelo app/python
+__pycache__/
+gpui-kit.d.ts
