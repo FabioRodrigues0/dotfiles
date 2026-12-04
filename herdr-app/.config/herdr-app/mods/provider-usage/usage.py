@@ -12,6 +12,8 @@ import json
 import math
 import os
 import sqlite3
+import subprocess
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -84,8 +86,26 @@ def openai_window(raw):
     return window(label, raw.get("used_percent"), raw.get("reset_at"))
 
 
-def anthropic_login():
+def claude_oauth():
+    # Linux/Windows: plaintext file. macOS: the login lives in the Keychain.
     auth = read_json(HOME / ".claude/.credentials.json").get("claudeAiOauth", {})
+    if auth:
+        return auth
+    if sys.platform == "darwin":
+        try:
+            out = subprocess.run(
+                ["security", "find-generic-password", "-s", "Claude Code-credentials", "-w"],
+                capture_output=True, text=True, timeout=10,
+            )
+            if out.returncode == 0 and out.stdout.strip():
+                return json.loads(out.stdout).get("claudeAiOauth", {})
+        except Exception:
+            pass
+    return {}
+
+
+def anthropic_login():
+    auth = claude_oauth()
     expires = auth.get("expiresAt")
     if auth.get("accessToken") and timestamp(expires) and expires <= time.time() * 1000:
         raise ExpiredLoginError
